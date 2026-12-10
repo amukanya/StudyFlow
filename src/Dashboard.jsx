@@ -46,7 +46,7 @@ function Dashboard({ onLogout }) {
           </section>
 
           <section className="dashboard-card">
-            <Assignments />
+            <Assignments courses={courses} />
           </section>
 
           <section className="dashboard-card">

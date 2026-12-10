@@ -1,5 +1,5 @@
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 
 function StudyPlan({ courses = [] }) {
   const [sessions, setSessions] = useState(() => {
@@ -16,6 +16,39 @@ function StudyPlan({ courses = [] }) {
   const [date, setDate] = useState('')
   const [duration, setDuration] = useState('')
   const [courseId, setCourseId] = useState('')
+  const [editingId, setEditingId] = useState(null)
+
+  useEffect(() => {
+  function syncSessions() {
+    try {
+      const updated = JSON.parse(
+        localStorage.getItem('studyflow-sessions') || '[]'
+      )
+
+      setSessions(updated)
+    } catch {
+      setSessions([])
+    }
+  }
+
+  window.addEventListener(
+    'studyflow-data-changed',
+    syncSessions
+  )
+
+  return () => {
+    window.removeEventListener(
+      'studyflow-data-changed',
+      syncSessions
+    )
+  }
+}, [])
+
+useEffect(() => {
+  if (courseId && !courses.some(course => course.id === courseId)) {
+    setCourseId('')
+  }
+}, [courses, courseId])
 
   function saveSessions(updatedSessions) {
     setSessions(updatedSessions)
@@ -29,25 +62,72 @@ function StudyPlan({ courses = [] }) {
     
   }
 
-  function addSession(event) {
-    event.preventDefault()
+  useEffect(() => {
+    if (editingId && !sessions.some(s => s.id === editingId)) {
+      setEditingId(null)
+      setTitle('')
+      setCourseId('')
+      setDate('')
+      setDuration('')
+    }
+  }, [sessions, editingId])
 
+  function addSession(event) {
+  event.preventDefault()
+
+  if (
+    !title.trim() ||
+    !courses.some(course => course.id === courseId) ||
+    !date ||
+    !Number.isFinite(Number(duration)) ||
+    Number(duration) <= 0
+  ) return
+
+  if (editingId) {
+    saveSessions(
+      sessions.map(session =>
+        session.id === editingId
+          ? {
+              ...session,
+              title: title.trim(),
+              courseId,
+              date,
+              duration: Number(duration)
+            }
+          : session
+      )
+    )
+  } else {
     const newSession = {
-        id: crypto.randomUUID(),
-        title: title.trim(),
-        courseId,
-        date,
-        duration: Number(duration),
-        completed: false,
+      id: crypto.randomUUID(),
+      title: title.trim(),
+      courseId,
+      date,
+      duration: Number(duration),
+      completed: false
     }
 
     saveSessions([...sessions, newSession])
-
-    setTitle('')
-    setDate('')
-    setDuration('')
-    setCourseId('')
   }
+
+  cancelEdit()
+}
+
+function editSession(session) {
+  setEditingId(session.id)
+  setTitle(session.title)
+  setCourseId(session.courseId || '')
+  setDate(session.date)
+  setDuration(String(session.duration))
+}
+
+function cancelEdit() {
+  setEditingId(null)
+  setTitle('')
+  setCourseId('')
+  setDate('')
+  setDuration('')
+}
 
   function toggleSession(id) {
     const updated = sessions.map((session) =>
@@ -60,10 +140,14 @@ function StudyPlan({ courses = [] }) {
   }
 
   function removeSession(id) {
-    saveSessions(
-      sessions.filter((session) => session.id !== id)
-    )
+  saveSessions(
+    sessions.filter(session => session.id !== id)
+  )
+
+  if (editingId === id) {
+    cancelEdit()
   }
+}
 
   return (
     <div className="study-plan-section">
@@ -110,8 +194,14 @@ function StudyPlan({ courses = [] }) {
         />
 
         <button type="submit">
-          Add Study Session
+          {editingId ? 'Save Changes' : 'Add Study Session'}
         </button>
+
+        {editingId && (
+          <button type="button" onClick={cancelEdit}>
+            Cancel Edit
+          </button>
+        )}
       </form>
 
       <div className="study-list">
@@ -141,6 +231,12 @@ function StudyPlan({ courses = [] }) {
               </div>
 
               <div className="study-actions">
+                <button
+                  type="button"
+                  onClick={() => editSession(session)}
+                >
+                  Edit
+                </button>
                 <button
                   type="button"
                   onClick={() => toggleSession(session.id)}

@@ -446,3 +446,98 @@
   border-radius: 10px;
   transition: width 0.3s ease;
 }
+
+/* Dashboard consistency and accessibility improvements */
+
+.dashboard-grid {
+  align-items: start;
+}
+
+.dashboard-card {
+  min-width: 0;
+}
+
+.dashboard-card h2 {
+  font-size: 24px;
+  margin: 0 0 12px;
+}
+
+.course-form input,
+.assignment-form input,
+.assignment-form select,
+.study-form input,
+.study-form select {
+  min-height: 46px;
+  padding: 12px 14px;
+  font-size: 15px;
+  border-radius: 8px;
+  font-family: inherit;
+}
+
+.course-form button,
+.assignment-form button,
+.study-form button {
+  min-height: 46px;
+  font-size: 15px;
+}
+
+.course-item button:hover,
+.assignment-actions button:last-child:hover,
+.study-actions button:last-child:hover {
+  background: #fecaca;
+}
+
+.assignment-actions button:first-child:hover,
+.study-actions button:first-child:hover {
+  background: #bfdbfe;
+}
+
+.logout-btn:hover {
+  background: #1d4ed8;
+}
+
+.study-form select:focus {
+  outline: 2px solid #2563eb;
+  outline-offset: 1px;
+}
+
+.course-item > div,
+.assignment-item > div,
+.study-item > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 700px) {
+  .dashboard-card {
+    padding: 20px;
+  }
+
+  .dashboard-content h2 {
+    font-size: 26px;
+  }
+
+  .dashboard-card h2 {
+    font-size: 22px;
+  }
+}
+
+.course-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.course-actions button:first-child {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.course-actions button:first-child:hover {
+  background: #bfdbfe;
+}
+
+.course-actions button:last-child {
+  background: #fee2e2;
+  color: #dc2626;
+}

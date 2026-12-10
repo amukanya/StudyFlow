@@ -235,6 +235,8 @@ function App() {
 
         <button
           type="button"
+          className="get-started-btn"
+          style={{ marginLeft: '12px' }}
           onClick={() => setCurrentScreen('dashboard')}
         >
           Preview Dashboard

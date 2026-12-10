@@ -1,7 +1,6 @@
+import { useState, useEffect } from 'react'
 
-import { useState } from 'react'
-
-function Assignments() {
+function Assignments({ courses = [] }) {
   const [assignments, setAssignments] = useState(() => {
     try {
       return JSON.parse(
@@ -15,16 +14,45 @@ function Assignments() {
   const [title, setTitle] = useState('')
   const [course, setCourse] = useState('')
   const [dueDate, setDueDate] = useState('')
-
-  const courses = (() => {
+  const [editingId, setEditingId] = useState(null)
+  
+  useEffect(() => {
+  function syncAssignments() {
     try {
-      return JSON.parse(
-        localStorage.getItem('studyflow-courses')
-      ) || []
+      const updated = JSON.parse(
+        localStorage.getItem('studyflow-assignments') || '[]'
+      )
+
+      setAssignments(updated)
+      
+      setEditingId(current =>
+        updated.some(item => item.id === current)
+          ? current
+          : null
+      )
     } catch {
-      return []
+      setAssignments([])
     }
-  })()
+  }
+
+  window.addEventListener(
+    'studyflow-data-changed',
+    syncAssignments
+  )
+
+  return () => {
+    window.removeEventListener(
+      'studyflow-data-changed',
+      syncAssignments
+    )
+  }
+}, [])
+
+useEffect(() => {
+  if (course && !courses.some(item => item.id === course)) {
+    setCourse('')
+  }
+}, [courses, course])
 
   function saveAssignments(updated) {
     setAssignments(updated)
@@ -38,10 +66,19 @@ function Assignments() {
   }
 
   function addAssignment(event) {
-    event.preventDefault()
+  event.preventDefault()
 
-    if (!title.trim() || !course || !dueDate) return
+  if (!title.trim() || !course || !dueDate) return
 
+  if (editingId) {
+    saveAssignments(
+      assignments.map(item =>
+        item.id === editingId
+          ? { ...item, title: title.trim(), course, dueDate }
+          : item
+      )
+    )
+  } else {
     const assignment = {
       id: crypto.randomUUID(),
       title: title.trim(),
@@ -51,10 +88,24 @@ function Assignments() {
     }
 
     saveAssignments([...assignments, assignment])
-    setTitle('')
-    setCourse('')
-    setDueDate('')
   }
+
+  cancelEdit()
+}
+
+function editAssignment(item) {
+  setEditingId(item.id)
+  setTitle(item.title)
+  setCourse(item.course)
+  setDueDate(item.dueDate)
+}
+
+function cancelEdit() {
+  setEditingId(null)
+  setTitle('')
+  setCourse('')
+  setDueDate('')
+}
 
   function toggleComplete(id) {
     saveAssignments(
@@ -70,6 +121,10 @@ function Assignments() {
     saveAssignments(
       assignments.filter(item => item.id !== id)
     )
+
+    if (editingId === id) {
+      cancelEdit()
+    }
   }
 
   return (
@@ -106,8 +161,16 @@ function Assignments() {
           required
         />
 
-        <button type="submit">Add Assignment</button>
-      </form>
+        <button type="submit">
+          {editingId ? 'Save Changes' : 'Add Assignment'}
+        </button>
+
+        {editingId && (
+          <button type="button" onClick={cancelEdit}>
+            Cancel Edit
+          </button>
+        )}
+              </form>
 
       <div className="assignment-list">
         {assignments.length === 0 ? (
@@ -128,6 +191,12 @@ function Assignments() {
               </div>
 
               <div className="assignment-actions">
+                <button
+                  type="button"
+                  onClick={() => editAssignment(item)}
+                >
+                  Edit
+                </button>
                 <button
                   type="button"
                   onClick={() => toggleComplete(item.id)}
