@@ -1,16 +1,115 @@
-# React + Vite
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+# StudyFlow
 
-Currently, two official plugins are available:
+A student-focused academic planning and productivity application designed to help college students organize coursework, manage assignments, plan study sessions, and monitor academic progress.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Project Information
 
-## React Compiler
+- **Developer:** Andy Mukanya
+- **Course:** CSCE 3444 – Software Engineering
+- **University:** University of North Texas
+- **Semester:** Fall 2026
+- **Project Type:** Individual Software Engineering Project
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Features
 
-## Expanding the ESLint configuration
+### Course Management
+- Add, edit, and remove courses.
+- Prevent duplicate course codes.
+- Confirm course deletion.
+- Automatically remove associated assignments and study sessions when deleting a course.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+### Assignment Management
+- Create, edit, and remove assignments.
+- Associate assignments with courses.
+- Manage due dates.
+- Mark assignments as completed or pending.
+
+### Study Planning
+- Create, edit, and remove study sessions.
+- Associate sessions with courses.
+- Set study dates and durations.
+- Track session completion.
+
+### Progress Tracking
+- Monitor assignment and study session completion.
+- Automatically calculate overall progress.
+- Display progress through a visual progress bar.
+
+### User Interface
+- Welcome page.
+- Registration, login, and password recovery interfaces.
+- Dashboard preview.
+- Responsive dashboard layout.
+- Local data persistence across browser refreshes.
+
+## Technologies Used
+
+- React
+- JavaScript
+- HTML5
+- CSS3
+- Vite
+- Browser LocalStorage
+- Git and GitHub
+- Figma
+- Trello
+
+## Getting Started
+
+### Prerequisites
+
+- Node.js
+- npm
+
+### Installation
+
+```bash
+git clone https://github.com/amukanya/StudyFlow.git
+cd StudyFlow
+npm install
+npm run dev
+```
+
+Open the local URL displayed in the terminal and select **Preview Dashboard** to access the application.
+
+### Production Build
+
+```bash
+npm run build
+npm run preview
+```
+
+## Data Storage
+
+The current implementation uses browser LocalStorage to persist courses, assignments, and study sessions. No external database is required.
+
+## Current Limitations
+
+- Authentication interfaces are prototypes without backend integration.
+- Data is stored locally rather than synchronized across devices.
+- Study sessions are scheduled manually.
+
+## Future Improvements
+
+- Secure user authentication.
+- Cloud database integration.
+- Intelligent study scheduling.
+- Calendar integration.
+- Deadline reminders and notifications.
+- Advanced academic performance analytics.
+- Cross-device synchronization.
+
+## Project Management
+
+The project follows an iterative software engineering approach involving requirements analysis, system design, implementation, testing, and refinement.
+
+Trello Board: https://trello.com/b/yIFl0vis
+
+## Author
+
+Andy Mukanya
+
+Computer Science – University of North Texas
+
+Fall 2026
